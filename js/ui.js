@@ -13,7 +13,7 @@ const CLASE_DESTACADA =
     "before:rounded-full before:px-2.5 before:py-0.5 before:mb-2"+
     "before:animate-latido motion-reduce:before:animate-none";
 
-export const tarjetaProducto = ({id,destacado, imagen, alt, marca, nombre, precio}) => 
+export const tarjetaProducto = ({id,destacado, imagen, alt, marca, nombre, precio,stock}) => 
     `
     <article class="${CLASES_TARJETA} ${destacado ? CLASE_DESTACADA : ""}"
     data-id="${id}">

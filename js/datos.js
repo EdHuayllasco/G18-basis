@@ -3,10 +3,9 @@ export const productos = [
     id: 1, 
     nombre: "MacBook Pro 14",  
     precio: 1999.99,
-    imagen : "URL DE LA IMAGEN", 
     categoria: "laptops",     
     stock: 5, 
-    alt : "Texto",
+    alt : "no se",
     destacado: true,
     envio: {
       zona: "Lima",
