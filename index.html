@@ -103,6 +103,7 @@
                     </li>
                 </ul>
             </nav>
+            <p id="resumen-carrito" class="font-semibold m-0" role="status" aria-live="polite"></p>
         </header>
         <main>
             <section class="grid grid-cols-[repeat(auto-fit,minmax(min(150px,100%),1fr))] gap-4 mb-6"
@@ -126,10 +127,19 @@
             <section id="catalogo">
                 <h2 class="titulo-seccion">Catalogo de productos</h2>
                 <div id="catalogo-grid"
-                class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-y-6 gap-x-4 md:auto-rows-fr">HUB
+                class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-y-6 gap-x-4 md:auto-rows-fr">
                 </div>
             </section>
-
+            <section id="carrito" class="bg-tarjeta rounded-tarjeta p-6 mt-6">
+                <h2 class="titulo-seccion">Tu carrito</h2>
+                <ul id="lista-carrito" class="list-none p-0 m-0"></ul>
+                <p id="total-carrito" class="font-semibold mt-4"></p>
+                <div class="h-2 w-full bg-fondo-suave rounded-full overflow-hidden mt-2">
+                    <div id="barra-envio" class="h-full bg-exito w-0"></div>
+                </div>
+                <p id="mensaje-envio" class="text-sm text-texto-suave mt-1"></p>
+                <button id="vaciar" class="boton mt-4" type="button">Vaciar carrito</button>
+            </section>
             <section id="compra" class="bg-tarjeta rounded-tarjeta p-6 mt-6">
                 <h2 class="titulo-seccion">Finalizar compra</h2>
                 <form>

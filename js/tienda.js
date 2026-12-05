@@ -1,5 +1,5 @@
 export const IGV = 0.18;
-export const ENVIO_GRATIS_DESDE = 50;
+export const ENVIO_GRATIS_DESDE = 5000;
 
 export function precioConIgv(precio) {
   return precio * (1 + IGV);
@@ -9,7 +9,7 @@ export function tarifaPorZona(zona) {
   switch (zona) {
     case "Lima":
       return 0;
-    case "Resto del Perú":
+    case "Resto del Peru":
       return 9.9;
     case "Internacional":
       return 29.9;
@@ -17,6 +17,7 @@ export function tarifaPorZona(zona) {
       return 9.9;
   }
 }
+export const costoDeEnvio = (total, zona = "Resto del Peru") => total >= ENVIO_GRATIS_DESDE ? 0 : tarifaPorZona(zona);
 
 export const buscar = (items, texto) => {
   return items.filter(({nombre}) => nombre.toLowerCase().includes(texto.toLowerCaser()));

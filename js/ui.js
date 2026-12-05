@@ -36,3 +36,13 @@ export const tarjetaProducto = ({id,destacado, imagen, alt, marca, nombre, preci
         <button class="boton self-center ${destacado ? "mt-4" : "mt-auto"}" type="button" data-accion="agregar" data-id="${id}" ${stock === 0 ? "disabled" : ""}>${stock > 0 ? "Agregar al carrito" : "Agotado"}</button>
     </article>
     `
+
+export const filaCarrito = ({nombre, precio}, indice) => `
+    <li class="flex flex-wrap items-center justify-between gap-2 border-b border-borde py-2>
+        <span>${nombre}</span>
+        <span class="flex items-center gap-3">
+            <strong class="text-exito">${formatearPrecio(precio)}</strong>
+            <button class="boton text-sm" type="button" data-accion="quitar" data-posicion="${indice}">Quitar</button>
+        </span>
+    </li>
+`
