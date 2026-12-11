@@ -1,7 +1,8 @@
-import { categorias , productos } from "./datos.js";
-import formatearPrecio, {MONEDA} from "./formato.js";
-import { IGV, ENVIO_GRATIS_DESDE, precioConIgv, tarifaPorZona, agregarProducto, sumar, actualizarPrecio } from "./tienda.js";
-import { filaCarrito, tarjetaProducto } from "./ui.js";
+import { categorias, contarPorCategoria } from "./datos.js";
+import { obtenerProductos } from "./api.js";
+import formatearPrecio from "./formato.js";
+import { IGV, ENVIO_GRATIS_DESDE } from "./tienda.js";
+import { avisoCatalogo, avisoError, esqueletoTarjeta, filaCarrito, tarjetaProducto } from "./ui.js";
 import {agregarAlCarrito, faltaParaEnvioGratis, guardarCarrito, leerCarrito, olvidarCarrito, quitarDelCarrito, resumenCarrito} from "./carrito.js";
 const grillaCatalogo = document.querySelector("#catalogo-grid");
 const resumenCabecera = document.querySelector("#resumen-carrito");
@@ -10,10 +11,24 @@ const totalCarrito = document.querySelector("#total-carrito");
 const barraEnvio = document.querySelector("#barra-envio");
 const mensajeEnvio = document.querySelector("#mensaje-envio");
 const botonVaciar = document.querySelector("#vaciar");
+const formularioCompra = document.querySelector("#form-compra");
+const estadoPedido = document.querySelector("#estado-pedido");
+const estadoCatalogo = document.querySelector("#estado-catalogo");
 
 let carrito = leerCarrito();
+let catalogo = [];
 
+const mensajeDeError = (error) => {
+    if(error.name = TypeError) {
+        return "No pudimos conectarnos con la tienda. Revisa tu conexion y vuelve a intentarlo."
+    }
+    if(error.name === "TimeoutError") {
+        return "El servidor tardo demasiado en responder."
+    }
+    return error.message;
+}
 const pintarCarrito = () => {
+    console.log("entre");
     const {unidades, subTotal, igv, envio, total}= resumenCarrito(carrito);
     resumenCabecera.textContent = unidades === 0 ? "Carrito vacio" : `${unidades} producto(s) - ${formatearPrecio(total)}`;
     
@@ -33,7 +48,7 @@ grillaCatalogo.addEventListener("click", (evento) => {
     const boton = evento.target.closest("button[data-accion='agregar']");
     if(!boton) return;
     const id = Number(boton.dataset.id);
-    const producto = productos.find((producto) => producto.id === id);
+    const producto = catalogo.find((producto) => producto.id === id);
     if(!producto) return;
     carrito = agregarAlCarrito(carrito, producto);
     guardarCarrito(carrito);
@@ -53,11 +68,95 @@ botonVaciar.addEventListener("click",() => {
     olvidarCarrito();
     pintarCarrito();
 })
-const pintarCatalogo = (lista = productos) => {
+const pintarCatalogo = (lista = catalogo) => {
     const html = lista.map(tarjetaProducto).join("");
     grillaCatalogo.innerHTML = "";
     grillaCatalogo.insertAdjacentHTML("beforeend",html);
     grillaCatalogo.setAttribute("aria-label", `Catalogo con ${lista.length} productos`);
     pintarCarrito();
 }
-pintarCatalogo();
+
+const mostrarAviso = (mensaje, esError) => {
+    estadoPedido.querySelector("p")?.remove();
+    const aviso = document.createElement("p");
+    aviso.textContent = mensaje;
+    aviso.classList.add("font-semibold", esError ? "text-error" : "text-exito");
+    estadoPedido.append(aviso);
+}
+
+formularioCompra.addEventListener("submit", (evento) => {
+    evento.preventDefault();
+    if(!formularioCompra.checkValidity()) {
+        formularioCompra.reportValidity();
+        mostrarAviso("Faltan datos por completar. Revisa los campos marcados", true);
+        return;
+    }
+    if(carrito.length === 0){
+        mostrarAviso("Tu carrrio esta vacio: agrega al menos un producto antes de confirmar.", true);
+        return;
+    }
+
+    const datos = new FormData(formularioCompra);
+    const nombre = datos.get("nombre");
+    const unidades = Number(formularioCompra.elements.cantidad.value);
+    const  {total}= resumenCarrito(carrito);
+    mostrarAviso(`
+        Gracias, ${nombre}. Tu pedido de ${carrito.length} producto(s) y ${unidades} unidad(es)` + `por ${formatearPrecio(total)} quedo registrado`, false);
+    formularioCompra.reset();
+});
+
+const mostrarCargando = () => {
+    grillaCatalogo.innerHTML = esqueletoTarjeta().repeat(8);
+    estadoCatalogo.innerHTML = avisoCatalogo("Cargando productos...")
+}
+
+const mostrarExito = (lista) => {
+    const cuenta = contarPorCategoria(lista);
+    const detalle = categorias.map((categoria) => `
+     ${categoria} ${cuenta[categoria]} ?? 0
+    `).join(" - ");
+}
+//["laptops", "smartphones", "tablets", "mobile-accesories"];
+// {
+// laptops : 12 , 
+// tablets : 13,
+// mobile-accesories : 0,
+// smartphones : 20
+// }
+// ['laptops 12' , 'tablets 13' , 'mobile-accesories 0, 'smartphones 20']
+// 'laptops 12 - tablets 13 - mobile-accesories 0 - smartphones 20'  
+
+const mostrarVacio = () => {
+    grillaCatalogo.innerHTML = "";
+    estadoCatalogo.innerHTML = avisoCatalogo("No hay productos para mostrar.")
+}
+const mostrarError = (error) => {
+    grillaCatalogo.innerHTML = "";
+    estadoCatalogo.innerHTML = avisoError(mensajeDeError(error));
+}
+
+const cargarCatalogo = async () => {
+    mostrarCargando();
+    try {
+        catalogo = await obtenerProductos();
+        if (catalogo.length === 0) {
+            mostrarVacio();
+            return;
+        }
+        pintarCatalogo();
+        mostrarExito(catalogo);
+    } catch (error) {
+        console.warn("No se pudo cargar el catalgo.", error.name);
+        mostrarError(error);
+    } finally {
+        console.log("La carga termino, bien o mal. Esta linea corre siempre.");
+    }
+}
+
+estadoCatalogo.addEventListener("click", (evento) => {
+    const boton = evento.target.closest("button[data-accion='reintentar']");
+    if(!boton) return;
+    cargarCatalogo();
+});
+pintarCarrito();
+cargarCatalogo();
