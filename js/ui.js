@@ -49,11 +49,11 @@ export const filaCarrito = ({nombre, precio}, indice) => `
 
 export const esqueletoTarjeta = () => `
     <article class="tarjeta flex flex-col animate-pulse motion-reduce:animate-none">
-        <div class="w-full aspect-square bg-fondo-suave rounded-lg mb-3></div>
-        <div class="h-3 w-1/2 self-center bg-fondo-suave rounded-lg mb-2></div>
-        <div class="h-4 w-3/4 self-center bg-fondo-suave rounded-lg mb-2></div>
-        <div class="h-3 w-1/3 self-center bg-fondo-suave rounded-lg mb-4></div>
-        <div class="h-9 w-2/3 self-center bg-fondo-suave rounded-lg mt-auto></div>
+        <div class="w-full aspect-square bg-fondo-suave rounded-lg mb-3"></div>
+        <div class="h-3 w-1/2 self-center bg-fondo-suave rounded-full mb-2"></div>
+        <div class="h-4 w-3/4 self-center bg-fondo-suave rounded-full mb-2"></div>
+        <div class="h-3 w-1/3 self-center bg-fondo-suave rounded-full mb-4"></div>
+        <div class="h-9 w-2/3 self-center bg-fondo-suave rounded-full mt-auto"></div>
     </article>             
 `
 export const avisoCatalogo = (texto) => `
@@ -63,4 +63,10 @@ export const avisoCatalogo = (texto) => `
 export const avisoError = (mensaje) => `
  <p class="font-semibold text-error mb-3">${mensaje}</p>
  <button class="boton" type="button" data-accion="reintentar">Reintentar</button>
+`
+
+export const botonCategoria = (valor, etiqueta,cuantos,activa) => `
+    <button class="boton text-sm ${activa ? "" : "bg-tarjeta text-texto border border-borde"}" type="button" data-categoria="${valor}">
+    ${etiqueta} <span class="opacity-70">${cuantos}</span>
+    </button>
 `

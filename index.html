@@ -126,6 +126,11 @@
             </section>
             <section id="catalogo">
                 <h2 class="titulo-seccion">Catalogo de productos</h2>
+                <p id="aviso-respaldo" class="bg-resalte border border-borde rounded-lg px-4 py-3 my-3 text-sm"></p>
+                <div class="flex flex-wrap items-center gap-3 my-4">
+                    <div id="filtros-categoria" class="flex flex-wrap gap-2"></div>
+                    <input type="search" id="buscador" class="campo basis-auto grow md:grow-0 md:w-72 md:ml-auto" placeholder="Buscar en el catalogo...">
+                </div>
                 <div id="estado-catalogo"></div>
                 <div id="catalogo-grid"
                 class="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-y-6 gap-x-4 md:auto-rows-fr">

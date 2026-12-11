@@ -1,4 +1,5 @@
-import { categorias } from "./datos";
+import { categorias } from "./datos.js";
+import { guardarRespaldo, leerRespaldo } from "./respaldo.js";
 
 
 const BASE = "https://dummyjson.com";
@@ -17,7 +18,6 @@ const mapearProducto = (p) => ({
 });
 
 const pedirPorCategoria = async (categoria) => {
-    console.log(`${BASE}/products/category/${categoria}`);
     const respuesta = await fetch(`${BASE}/products/category/${categoria}`, {
         headers  : { Accept : "application/json"},
         signal : AbortSignal.timeout(ESPERA_MAXIMA)
@@ -36,8 +36,25 @@ const pedirPorCategoria = async (categoria) => {
     return datos.products.map(mapearProducto);
 }
 
-export const obtenerProductos = () => {
-    const listas = Promise.all(categorias.map(pedirPorCategoria));
-// [producto 1, producto 1, producto 1 de categoria 2, producto 2 de cateogria], [produucto1 de categoria 3, ..], [producto 1 de categoria 4]];
-    return listas.flat();
+export const obtenerProductos = async () => {
+    try {
+        const listas = await Promise.all(categorias.map(pedirPorCategoria));
+        // [producto 1, producto 1, producto 1 de categoria 2, producto 2 de cateogria], [produucto1 de categoria 3, ..], [producto 1 de categoria 4]];
+        const productos =  listas.flat();
+        guardarRespaldo(productos);
+        return {
+            productos,
+            origen : "api",
+            fecha: null
+        }
+    } catch (error) {
+        const copia = leerRespaldo();
+        if(!copia) throw error;
+        console.warn("La tienda no respondio, muestro el catalogo guardado");
+        return {
+            productos: copia.productos,
+            origen : "respaldo",
+            fecha : copia.fecha
+        };
+    }
 }

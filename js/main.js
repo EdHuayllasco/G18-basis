@@ -1,8 +1,8 @@
-import { categorias, contarPorCategoria } from "./datos.js";
+import { categorias, contarPorCategoria, etiquetaCategoria } from "./datos.js";
 import { obtenerProductos } from "./api.js";
-import formatearPrecio from "./formato.js";
-import { IGV, ENVIO_GRATIS_DESDE } from "./tienda.js";
-import { avisoCatalogo, avisoError, esqueletoTarjeta, filaCarrito, tarjetaProducto } from "./ui.js";
+import formatearPrecio, { formatearFecha } from "./formato.js";
+import { IGV, ENVIO_GRATIS_DESDE, TODAS, buscar, filtrarPorCategoria } from "./tienda.js";
+import { avisoCatalogo, avisoError, botonCategoria, esqueletoTarjeta, filaCarrito, tarjetaProducto } from "./ui.js";
 import {agregarAlCarrito, faltaParaEnvioGratis, guardarCarrito, leerCarrito, olvidarCarrito, quitarDelCarrito, resumenCarrito} from "./carrito.js";
 const grillaCatalogo = document.querySelector("#catalogo-grid");
 const resumenCabecera = document.querySelector("#resumen-carrito");
@@ -14,10 +14,21 @@ const botonVaciar = document.querySelector("#vaciar");
 const formularioCompra = document.querySelector("#form-compra");
 const estadoPedido = document.querySelector("#estado-pedido");
 const estadoCatalogo = document.querySelector("#estado-catalogo");
-
+const avisoRespaldo = document.querySelector("#aviso-respaldo");
+const filtrosCategoria = document.querySelector("#filtros-categoria");
+const campoBuscar = document.querySelector("#buscador");
 let carrito = leerCarrito();
 let catalogo = [];
-
+let categoriaActiva = TODAS;
+let termino = "";
+const productosVisibles = () => buscar(filtrarPorCategoria(catalogo,categoriaActiva),termino);
+const mostrarOrigen = (origen, fecha) => {
+    const esRespaldo = origen === "respaldo"; // true
+    avisoRespaldo.hidden = !esRespaldo; // false
+    if(esRespaldo) {
+        avisoRespaldo.textContent = `No pudimos conectarnos con la tienda. Estas viendo el catalogo guardado` + `el ${formatearFecha(fecha)}, asi que los precios y el stock pueden haber cambiado.`
+    }
+}
 const mensajeDeError = (error) => {
     if(error.name = TypeError) {
         return "No pudimos conectarnos con la tienda. Revisa tu conexion y vuelve a intentarlo."
@@ -27,8 +38,20 @@ const mensajeDeError = (error) => {
     }
     return error.message;
 }
+const pintarFiltros = () => {
+    const cuenta = contarPorCategoria(catalogo);
+    const botones = [
+        botonCategoria(TODAS, "Todas", catalogo.length, categoriaActiva === TODAS),
+        ...categorias.map((categoria) => botonCategoria(
+            categoria,
+            etiquetaCategoria[categoria],
+            cuenta[categoria] ?? 0,
+            categoria === categoriaActiva
+        ))
+    ];
+    filtrosCategoria.innerHTML = botones.join("");
+}
 const pintarCarrito = () => {
-    console.log("entre");
     const {unidades, subTotal, igv, envio, total}= resumenCarrito(carrito);
     resumenCabecera.textContent = unidades === 0 ? "Carrito vacio" : `${unidades} producto(s) - ${formatearPrecio(total)}`;
     
@@ -68,12 +91,13 @@ botonVaciar.addEventListener("click",() => {
     olvidarCarrito();
     pintarCarrito();
 })
-const pintarCatalogo = (lista = catalogo) => {
-    const html = lista.map(tarjetaProducto).join("");
+const pintarCatalogo = () => {
+    const cuenta = productosVisibles(catalogo);
+    const html = cuenta.map(tarjetaProducto).join("");
     grillaCatalogo.innerHTML = "";
     grillaCatalogo.insertAdjacentHTML("beforeend",html);
-    grillaCatalogo.setAttribute("aria-label", `Catalogo con ${lista.length} productos`);
-    pintarCarrito();
+    grillaCatalogo.setAttribute("aria-label", `Catalogo con ${cuenta.length} productos`);
+    mostrarRecuento(cuenta.length);
 }
 
 const mostrarAviso = (mensaje, esError) => {
@@ -106,6 +130,7 @@ formularioCompra.addEventListener("submit", (evento) => {
 });
 
 const mostrarCargando = () => {
+    avisoRespaldo.hidden = true;
     grillaCatalogo.innerHTML = esqueletoTarjeta().repeat(8);
     estadoCatalogo.innerHTML = avisoCatalogo("Cargando productos...")
 }
@@ -113,8 +138,9 @@ const mostrarCargando = () => {
 const mostrarExito = (lista) => {
     const cuenta = contarPorCategoria(lista);
     const detalle = categorias.map((categoria) => `
-     ${categoria} ${cuenta[categoria]} ?? 0
+     ${categoria} ${cuenta[categoria] ?? 0}
     `).join(" - ");
+    estadoCatalogo.innerHTML = avisoCatalogo(`${lista.length} productos - ${detalle}`)
 }
 //["laptops", "smartphones", "tablets", "mobile-accesories"];
 // {
@@ -138,11 +164,14 @@ const mostrarError = (error) => {
 const cargarCatalogo = async () => {
     mostrarCargando();
     try {
-        catalogo = await obtenerProductos();
+        const {productos, origen, fecha} = await obtenerProductos();
+        catalogo = productos;
         if (catalogo.length === 0) {
             mostrarVacio();
             return;
         }
+        mostrarOrigen(origen,fecha);
+        pintarFiltros();
         pintarCatalogo();
         mostrarExito(catalogo);
     } catch (error) {
@@ -152,11 +181,31 @@ const cargarCatalogo = async () => {
         console.log("La carga termino, bien o mal. Esta linea corre siempre.");
     }
 }
-
+const mostrarRecuento =  (visibles) => {
+    console.log(visibles)
+    const cuenta = contarPorCategoria(catalogo);
+    const detalle = categorias.map((categoria) => `
+    ${etiquetaCategoria[cargarCatalogo]} ${cuenta[categoria] ?? 0}`).join(" - ");
+    estadoCatalogo.innerHTML = avisoCatalogo(
+        visibles === catalogo.length ? `${catalogo.length} productos - ${detalle}` : `${visibles} de ${catalogo.length} productos`
+    )
+}
 estadoCatalogo.addEventListener("click", (evento) => {
     const boton = evento.target.closest("button[data-accion='reintentar']");
     if(!boton) return;
     cargarCatalogo();
 });
+
+filtrosCategoria.addEventListener("click", (evento) => {
+    const boton = evento.target.closest("button[data-categoria]");
+    if(!boton) return;
+    categoriaActiva = boton.dataset.categoria;
+    pintarFiltros();
+    pintarCatalogo();
+})
+campoBuscar.addEventListener("input", (evento) => {
+    termino = evento.target.value;
+    pintarCatalogo();
+})
 pintarCarrito();
 cargarCatalogo();

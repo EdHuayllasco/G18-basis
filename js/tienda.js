@@ -1,5 +1,8 @@
+import { etiquetaCategoria } from "./datos";
+
 export const IGV = 0.18;
 export const ENVIO_GRATIS_DESDE = 5000;
+export const TODAS = "todas";
 
 export function precioConIgv(precio) {
   return precio * (1 + IGV);
@@ -20,7 +23,9 @@ export function tarifaPorZona(zona) {
 export const costoDeEnvio = (total, zona = "Resto del Peru") => total >= ENVIO_GRATIS_DESDE ? 0 : tarifaPorZona(zona);
 
 export const buscar = (items, texto) => {
-  return items.filter(({nombre}) => nombre.toLowerCase().includes(texto.toLowerCaser()));
+  const buscado = normalizar(texto.trim());
+  if(buscado === "") return items;
+  return items.filter(({nombre, marca, categoria}) => normalizar(`${nombre} ${marca} ${etiquetaCategoria[categoria] ?? categoria}`).includes(buscado));
 }
 
 export const masCaroDe = (items) => {
@@ -36,3 +41,13 @@ export const sumar = (...precios) => {
 export const actualizarPrecio = (producto, precio) => {
   return ({...producto, precio})
 }
+
+export const filtrarPorCategoria = (items, categoria) => {
+  return categoria === TODAS ? items : items.filter((producto) => producto.categoria === categoria);
+}
+
+export const normalizar = (texto) => 
+  texto
+    .normalize("NFD") 
+    .replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase();
