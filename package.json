@@ -1,0 +1,15 @@
+{
+  "name": "techcart",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TechCart — proyecto del bootcamp FrontEnd & React (Tecsup). Clase 12: el proyecto tipado con TypeScript.",
+  "scripts": {
+    "dev": "tsc --watch",
+    "build": "tsc",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

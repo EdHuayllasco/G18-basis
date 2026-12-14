@@ -1,0 +1,8 @@
+# Las dependencias nunca se suben: se recuperan con `npm install`.
+node_modules/
+
+# El .gitignore de la raíz ignora dist/, que es lo correcto en un proyecto de verdad:
+# el compilado se genera en cada máquina y no se versiona. Aquí hace falta la excepción
+# porque cada carpeta clase-XX tiene que poder abrirse y funcionar sin compilar nada.
+!dist/
+!dist/**
