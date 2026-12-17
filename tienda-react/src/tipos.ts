@@ -5,4 +5,14 @@ export interface Producto {
   precio: number;
   imagen: string;
   stock: number;
+  categoria: string;
+}
+
+export type EstadoCarga = 'cargando' | 'listo' | 'error';
+
+export interface ItemCarrito {
+  id: number;
+  nombre : string;
+  precio : number;
+  cantidad : number;
 }
